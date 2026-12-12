@@ -1,0 +1,15 @@
+{
+  "name": "ortiqov-browser",
+  "version": "1.0.0",
+  "description": "ORTIQOV BROWSER - Chromium desktop browser",
+  "main": "main.js",
+  "scripts": {"start": "electron .", "dist:win": "electron-builder --win nsis"},
+  "devDependencies": {"electron": "^34.5.8", "electron-builder": "^26.0.12"},
+  "build": {
+    "appId": "uz.ortiqov.browser",
+    "productName": "ORTIQOV BROWSER",
+    "directories": {"output": "dist"},
+    "files": ["main.js", "index.html"],
+    "win": {"target": "nsis", "artifactName": "ORTIQOV-BROWSER-Setup-${version}.${ext}"}
+  }
+}
