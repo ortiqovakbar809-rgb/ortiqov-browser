@@ -1347,7 +1347,7 @@ button:focus-visible {
 <body><div class="app" id="app">
 <header class="top"><div class="brand"><div class="logo">O</div><span class="word">ORTIQOV <b>BROWSER</b></span></div><div class="tabs" id="tabs"></div><button class="add" id="newTab" title="Yangi tab">+</button></header>
 <nav class="toolbar"><button class="tool" id="back" title="Orqaga">‹</button><button class="tool" id="forward" title="Oldinga">›</button><button class="tool" id="reload" title="Yangilash">⟳</button><button class="tool" id="home" title="Bosh sahifa">⌂</button><form class="address" id="addressForm"><span style="color:var(--muted)">⌕</span><input id="address" placeholder="Google’da qidiring yoki sayt manzilini kiriting" autocomplete="off"><button class="go" title="Ochish">➜</button></form><button class="tool optional" id="bookmark" title="Xatcho‘p">☆</button><button class="tool optional" id="showBookmarks" title="Xatcho‘plar">▣</button><button class="tool optional" id="showHistory" title="Tarix">◷</button><button class="tool" id="showSettings" title="Sozlamalar">⚙</button></nav>
-<main class="content"><section class="home" id="homePage"><div class="hero-logo">O</div><h1>ORTIQOV <span>BROWSER</span></h1><p class="tagline">Internet olamiga o‘z yo‘ling bilan kiring.</p><form class="searchbox" id="mainSearch"><span style="font-size:22px;color:var(--muted)">⌕</span><input id="query" placeholder="Nimani qidirmoqchisiz?"><button>Qidirish</button></form><div class="clock" id="clock">09:55</div><div class="date" id="date"></div><div class="section-title"><span>TEZKOR SAYTLAR</span><button id="addShortcut" style="background:transparent;color:var(--blue);font-weight:700">＋ Sayt qo‘shish</button></div><div class="shortcuts" id="shortcuts"></div><div class="section-title" style="margin-top:32px"><span>MASHHUR SAYTLAR</span><span>DISCOVER</span></div><div class="shortcuts" id="moreSites"></div><div class="notice">ⓘ Ayrim saytlar o‘z xavfsizlik sozlamalari sabab ichki oynada ochilmasligi mumkin. Bunday holatda “Yangi tabda ochish” tugmasidan foydalaning.</div></section>
+<main class="content"><section class="home" id="homePage"><div class="hero-logo">O</div><h1>ORTIQOV <span>BROWSER</span></h1><p class="tagline">Internet olamiga o‘z yo‘ling bilan kiring.</p><form class="searchbox" id="mainSearch"><span style="font-size:22px;color:var(--muted)">⌕</span><input id="query" placeholder="Nimani qidirmoqchisiz?"><button>Qidirish</button></form><div class="clock" id="clock">09:55</div><div class="date" id="date"></div><div class="section-title"><span>TEZKOR SAYTLAR</span><button id="addShortcut" style="background:transparent;color:var(--blue);font-weight:700">＋ Sayt qo‘shish</button></div><div class="shortcuts" id="shortcuts"></div><div class="section-title" style="margin-top:32px"><span>MASHHUR SAYTLAR</span><span>DISCOVER</span></div><div class="shortcuts" id="moreSites"></div><div class="notice">Vercel web-versiyasida saytlar Chrome’da yangi tabda ochiladi. Saytlarni ilova ichida ko‘rsatish uchun Electron desktop-versiyasi kerak.</div></section>
 <section class="viewer" id="viewer"></section><section class="blocked" id="blocked"><div class="blocked-card"><div style="font-size:38px">🌐</div><h2>Bu sayt ichki oynada ochilmasligi mumkin</h2><p>Ba’zi saytlar boshqa ilova ichida ko‘rsatilishni bloklaydi. Saytni yangi brauzer tabida ochishingiz mumkin.</p><button class="primary" id="external">Qayta urinish ↻</button></div></section></main>
 <div class="status">ORTIQOV BROWSER · Electron Chromium</div><div id="drawer"></div></div>
 <script>
@@ -1394,12 +1394,11 @@ function go(raw){
  history.unshift({url,title:t.title,time:Date.now()});
  history=history.filter((v,i,a)=>a.findIndex(x=>x.url===v.url)===i).slice(0,100);
  persist();render();
- // Vercel web build: navigate in a real browser tab; no Electron webview APIs.
- // Open directly from the user's click/submit. Avoid the noopener feature
- // here because browsers may return null even when the new tab opened.
- const opened=window.open(url,'_blank');
- if(opened) opened.opener=null;
- if(!opened){$('drawer').innerHTML=`<aside class="drawer"><h3>Ochilish bloklandi</h3><p class="muted">Brauzer yangi oynani blokladi. Quyidagi havolani bosing:</p><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Havolani ochish: ${esc(url)}</a><p><button class="primary" id="closeDrawer">Yopish</button></p></aside>`;$('closeDrawer').onclick=closeDrawer;}
+ // Vercel web build: tashqi sayt Chrome/standart brauzer tabida ochiladi.
+ // window.open() ayrim brauzer xavfsizlik siyosatlarida null qaytarishi
+ // mumkin, hatto yangi tab muvaffaqiyatli ochilgan bo'lsa ham.
+ // Shu sababli qaytargan qiymatiga qarab "bloklandi" deb xulosa qilmaymiz.
+ window.open(url,'_blank','noopener,noreferrer');
 }
 function newTab(){const t={id:nextId++,url:HOME,title:'Yangi tab'};tabs.push(t);active=t.id;render();}
 function closeTab(id){
@@ -1424,7 +1423,7 @@ function showList(type){
  const clear=$('clearHistory');if(clear)clear.onclick=()=>{history=[];persist();showList(type);};
 }
 function settings(){
- drawer('Sozlamalar',`<div class="settings-row"><span>Yorug‘ / qorong‘i mavzu</span><button class="primary" id="theme">${document.body.classList.contains('light')?'Qorong‘i':'Yorug‘'}</button></div><div class="settings-row"><span>Standart qidiruv</span><b>Google</b></div><p class="muted">Xatcho‘plar va tarix ushbu qurilmada saqlanadi. Vercel web-versiyasida saytlar yangi brauzer tabida ochiladi.</p>`);
+ drawer('Sozlamalar',`<div class="settings-row"><span>Yorug‘ / qorong‘i mavzu</span><button class="primary" id="theme">${document.body.classList.contains('light')?'Qorong‘i':'Yorug‘'}</button></div><div class="settings-row"><span>Standart qidiruv</span><b>Google</b></div><p class="muted">Xatcho‘plar va tarix ushbu qurilmada saqlanadi. Vercel web-versiyasida saytlar Chrome’da yangi tabda ochiladi; ichki oynada ko‘rsatish uchun Electron desktop-versiyasi kerak.</p>`);
  $('theme').onclick=()=>{document.body.classList.toggle('light');localStorage.setItem('ob_theme',document.body.classList.contains('light')?'light':'dark');settings();};
 }
 function renderSites(){
@@ -1456,7 +1455,7 @@ $('bookmark').onclick=()=>{
 $('showBookmarks').onclick=()=>showList('bookmark');
 $('showHistory').onclick=()=>showList('history');
 $('showSettings').onclick=settings;
-$('external').onclick=()=>{const u=current().url;if(u!==HOME){const opened=window.open(u,'_blank');if(opened)opened.opener=null;}};
+$('external').onclick=()=>{const u=current().url;if(u!==HOME){window.open(u,'_blank','noopener,noreferrer');}};
 function tick(){
  const d=new Date();$('clock').textContent=d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
  $('date').textContent=d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · '+(Intl.DateTimeFormat().resolvedOptions().timeZone||'Local timezone');
